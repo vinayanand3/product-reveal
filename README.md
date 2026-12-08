@@ -47,10 +47,22 @@ git clone https://github.com/vinayanand3/product-reveal.git ~/.claude/skills/pro
 - Reference: [attached photo / drawing / datasheet, or "research from the name"]
 - Feature to show working: [lid opens / key presses / dial turns]
 - Film: [10] seconds, [16:9]
+- Parts list: [name the items and quantities, or "you propose them", or "none"]
 - Project folder: [a local folder, not cloud-synced]
 ```
 
 Agents without skill support: "Read `SKILL.md` in this folder and follow it."
+
+## Parts list in the film
+
+On by default. While the product is held apart, the film names 6 to 9 main items.
+
+- Check the names and quantities in the spec before the render.
+- 16:9 shows labels with leader lines; square and tall films show letters with a legend.
+- For a clean film with no labels, say "no parts list".
+- To edit it later, change `BOM` in the project's `object/film.mjs`, then rebuild and render again.
+
+This is in the film only, not the interactive pages. Projects made before this update don't get it automatically.
 
 ## Remember
 
