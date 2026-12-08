@@ -8,6 +8,7 @@ const START = FIGURE.start ?? { yaw: -35, pitch: 12 };
 const target = { yaw: START.yaw, pitch: START.pitch, apart: 0, ...FEATURE_DEFAULTS };
 const drawn = { ...target };
 const EASES = { yaw: 0.22, pitch: 0.22, apart: 0.32 };
+for (const channel in FEATURE_DEFAULTS) EASES[channel] = 0.25; // a feature need not have a button
 for (const f of FEATURE_KEYS) EASES[f.channel] = f.ease ?? 0.25;
 let touring = !still.matches;
 let tourClock = 0;
@@ -19,6 +20,12 @@ let drag = null;
 let hovering = false;
 // once someone sets the exploded amount, the idle tour leaves it where they put it
 let chosenApart = false;
+// shared with page.js (the side panel)
+let settled = false; // true once a control is used: the idle turn does not resume
+let userZoom = 1;
+let labelsOn = false;
+let pageFocus = () => null;
+const hooks = [];
 const scrub = document.querySelector("[data-scrub]");
 const amount = document.querySelector("[data-amount]");
 const ctl = TURN.mount(stage, DATA.turn, { onHold: () => hold() });
@@ -28,7 +35,7 @@ function hold() {
   clearTimeout(idle);
   idle = setTimeout(() => {
     if (hovering || drag) return hold();
-    touring = !still.matches;
+    touring = !still.matches && !settled;
     run();
   }, 4200);
 }
@@ -42,16 +49,18 @@ function frameView(dt) {
   const b = live.getBBox();
   if (!b.width) return;
   const goal = {
-    zoom: Math.min(1.9, (VB[2] * 0.8) / b.width, (VB[3] * 0.78) / b.height),
+    // labels need room either side
+    zoom: Math.min(1.9, (VB[2] * (labelsOn ? 0.5 : 0.8)) / b.width, (VB[3] * 0.78) / b.height),
     cx: b.x + b.width / 2,
     cy: b.y + b.height / 2,
     y1: b.y + b.height,
     w: b.width,
   };
   for (const key in goal) view[key] = dt ? follow(view[key], goal[key], dt, 0.28) : goal[key];
-  const w = VB[2] / view.zoom;
-  const h = VB[3] / view.zoom;
-  const vb = `${(view.cx - w / 2).toFixed(2)} ${(view.cy - h / 2).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`;
+  const w = VB[2] / (view.zoom * userZoom);
+  const h = VB[3] / (view.zoom * userZoom);
+  const centre = pageFocus() ?? { x: view.cx, y: view.cy };
+  const vb = `${(centre.x - w / 2).toFixed(2)} ${(centre.y - h / 2).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`;
   for (const svg of svgs) svg.setAttribute("viewBox", vb);
   halo.setAttribute("cx", view.cx.toFixed(2));
   halo.setAttribute("cy", (view.y1 + 10 / view.zoom + 6).toFixed(2));
@@ -122,6 +131,7 @@ function paint(dt = 0) {
   const text = `${state} · ${(((drawn.yaw % 360) + 360) % 360).toFixed(0)}°`;
   if (readout.textContent !== text) readout.textContent = text;
   stage.setAttribute("aria-valuetext", text);
+  for (const hook of hooks) hook();
 }
 function tick(now) {
   const dt = Math.min(0.05, last ? (now - last) / 1e3 : 0.016);
@@ -131,7 +141,6 @@ function tick(now) {
     target.yaw = START.yaw + tourClock * 14;
     target.pitch = START.pitch + 8 * Math.sin(tourClock * 0.4);
     const lap = (tourClock % 26) / 26;
-    if (!chosenApart) target.apart = lap > 0.42 && lap < 0.64 ? 1 : 0;
     for (const f of FEATURE_KEYS) if (f.tour && f.values) target[f.channel] = lap > f.tour[0] && lap < f.tour[1] ? f.values[1] : f.values[0];
   }
   stepParts(now, dt);
@@ -187,12 +196,6 @@ const end = () => {
 };
 stage.addEventListener("pointerover", (e) => {
   if (!drag) stage.style.cursor = clickTarget(e.target) ? "pointer" : "";
-});
-document.querySelector("[data-apart]").addEventListener("click", () => {
-  target.apart = target.apart ? 0 : 1;
-  chosenApart = true;
-  hold();
-  run();
 });
 scrub.addEventListener("input", () => {
   chosenApart = true;

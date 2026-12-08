@@ -26,26 +26,32 @@ export const FIGURE = {
     "{parts} convex parts, re-projected and re-shaded every frame and painted in an order solved from separating planes. The shell is a hollow box, so it comes apart in layers: the hopper and the tools lift off the top, the control head slides forward with its knobs and gauge, the side panels and the back open, and the boilers, the pump and the grinder motor rise out of the chassis.",
 };
 
-// The parts list shown while the film holds the object apart (motion/bom.js). Six to eight items read
-// best. match: part-name prefixes. qty: the real number of that item, only where you are sure of it.
+// The parts list: callouts while the film holds the object apart (motion/bom.js), and on the page the
+// leader labels, highlight chips, component panel and parts table (object/page.js).
+// match: part-name prefixes. qty: the real number of that item, only where you are sure of it.
+// film: false keeps an item on the page only; six to eight items read best in the film.
 export const BOM = [
-  { key: "A", label: "Bean hopper", qty: 1, match: ["hopper."] },
-  { key: "B", label: "Control head", qty: 1, match: ["head", "gauge.", "knob.grind", "knob.beverage", "button.", "badge"] },
-  { key: "C", label: "Shell panels", match: ["shell.", "cheek."] },
-  { key: "D", label: "Boilers", qty: 2, match: ["boiler."] },
-  { key: "E", label: "Drip tray and grille", match: ["tray", "grille"] },
-  { key: "F", label: "Grinder motor", qty: 1, match: ["grinder."] },
-  { key: "G", label: "Water tank", qty: 1, match: ["tank"] },
-  { key: "H", label: "Portafilter", qty: 1, match: ["pf."] },
+  { key: "A", label: "Bean hopper", qty: 1, match: ["hopper."], material: "Smoked plastic, steel collar", purpose: "Holds whole beans above the burrs; the collar sets the grind." },
+  { key: "B", label: "Control head", qty: 1, match: ["head", "gauge.", "knob.grind", "knob.beverage", "button.", "badge"], material: "Brushed steel, chrome controls", purpose: "Carries the pressure gauge, dials and buttons." },
+  { key: "C", label: "Shell panels", match: ["shell.", "cheek.", "foot."], material: "Brushed stainless steel", purpose: "Encloses and stiffens the machine." },
+  { key: "D", label: "Boilers", qty: 2, match: ["boiler."], material: "Copper or stainless steel", purpose: "One heats brew water, one makes steam." },
+  { key: "E", label: "Drip tray and grille", match: ["tray", "grille"], material: "Stainless steel", purpose: "Catches drips and supports the cup." },
+  { key: "F", label: "Grinder motor", qty: 1, match: ["grinder."], material: "Steel motor and burr chamber", purpose: "Drives the burrs." },
+  { key: "G", label: "Water tank", qty: 1, match: ["tank"], material: "Clear plastic", purpose: "Feeds water to the pump." },
+  { key: "H", label: "Portafilter", qty: 1, match: ["pf."], material: "Chromed brass, rubber grip", purpose: "Holds the ground coffee; twists into the group head." },
+  { key: "J", label: "Pump and valve", match: ["pump.", "valve."], material: "Steel, brass, copper coil", purpose: "Raises water to brew pressure and switches its path.", film: false },
+  { key: "K", label: "Group head and steam", match: ["group.", "wand.", "knob.steam"], material: "Chrome", purpose: "Delivers brew water and steam.", film: false },
+  { key: "L", label: "Control board", qty: 1, match: ["board."], material: "Printed circuit board", purpose: "Runs temperature, pump and buttons.", film: false },
+  { key: "M", label: "Cup and tools", match: ["cup.", "tool."], material: "Glass, steel", purpose: "Accessories shown with the machine.", film: false },
 ];
 
 export const FEATURE_DEFAULTS = { pressure: 0, portafilter: 0, steam: 0, grind: 0 };
 
 export const FEATURE_KEYS = [
-  { key: "p", channel: "pressure", name: "pressure", unit: "°", values: [0, 160], ease: 0.35, verb: "builds brew pressure" },
-  { key: "f", channel: "portafilter", name: "portafilter", unit: "", values: [0, 1], ease: 0.3, verb: "unlocks the portafilter" },
-  { key: "s", channel: "steam", name: "steam", unit: "°", step: 90, ease: 0.18, verb: "turns the steam knob" },
-  { key: "g", channel: "grind", name: "grind", unit: "°", step: 30, ease: 0.18, verb: "turns the grind knob" },
+  { key: "p", channel: "pressure", button: "Build pressure", name: "pressure", unit: "°", values: [0, 160], ease: 0.35, verb: "builds brew pressure" },
+  { key: "f", channel: "portafilter", button: "Unlock portafilter", name: "portafilter", unit: "", values: [0, 1], ease: 0.3, verb: "unlocks the portafilter" },
+  { key: "s", channel: "steam", button: "Turn steam knob", name: "steam", unit: "°", step: 90, ease: 0.18, verb: "turns the steam knob" },
+  { key: "g", channel: "grind", button: "Turn grind dial", name: "grind", unit: "°", step: 30, ease: 0.18, verb: "turns the grind knob" },
 ];
 
 const clamp01 = (x) => Math.max(0, Math.min(1, x));

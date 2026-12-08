@@ -41,3 +41,9 @@ A 75 % mechanical keyboard: 317 parts, 35 assemblies, 10 s film at 16:9, 2,874 s
   only pins to spots where the item is on top, and reports items it cannot see. A pump behind a side panel did this.
 - A one-second exploded hold is too short to read eight names. Give it about two seconds.
 - In a square frame the legend sat on the product; the timeline shrinks and lifts the explode to make room.
+
+## The figure page's side panel
+
+- A zoomed model spilled over the panel until the stage was clipped.
+- On a phone the buttons sit below the model, so a pressed mechanism moved off screen. The page now scrolls back.
+- A feature channel with no button broke the page (no easing for it). Channels now get a default.

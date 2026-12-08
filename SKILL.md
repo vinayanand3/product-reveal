@@ -49,8 +49,9 @@ Ask before installing any tool.
    `node object/test-page.mjs --light`, `node object/shots.mjs object/test-light.html out/t/a '{"yaw":-35,"pitch":15}'`,
    and `node object/scan-apart.mjs <yaw> <pitch>` from five views until clean.
 4. **Describe** it in `object/film.mjs`: titles, bounds, features, `FIGURE.click` and the `BOM` parts list (below).
-5. **Pages:** `node object/build.mjs` and `node object/build.mjs --light`. Open both, check the console,
-   and test every control with a script.
+5. **Pages:** `node object/build.mjs` and `node object/build.mjs --light`, then `node object/test-controls.mjs`
+   (every control, both themes, desktop and phone width). Look at the screenshots in `out/ui`. Add your own
+   checks for any product-specific click behaviour.
 6. **Direct** `motion/timeline.mjs`. Build with `node motion/build.mjs --duration 10 --ratio 16:9`. Frame with
    `node motion/render.mjs poses '[...]' out/p`, check with `node motion/render.mjs stills 0,2,4,6,8,10 out/s`.
 7. **Check:** `node motion/scan.mjs` must report every frame clean.
@@ -62,11 +63,28 @@ Ask before installing any tool.
 10. **Deliver** the MP4, both pages and the project folder. Say what was estimated and what was not checked.
     The film is silent. Offer to delete `out/blur` (gigabytes); ask first.
 
-## Exploded-amount bar
+## The figure page
 
-Every page has a scrub bar under the product that sets how far it is exploded, from 0 to 100 %, plus a
-take-apart button. It needs no setup: it drives the same `apart` value as the film. Keep it, and check at
-0, 50 and 100 % that nothing passes through anything else.
+Every page has the model with a scrub bar (exploded 0 to 100 %), and a side panel:
+
+| Panel | What it does | What it needs |
+|---|---|---|
+| Assembly | Assembled, Exploded, Leader labels, Reset view | labels need `BOM` |
+| Mechanisms | one button per moving feature | `FEATURE_KEYS`; set `button: "Unlock portafilter"` for a good label |
+| Component | what the clicked part is, its material and purpose | `BOM` with `material` and `purpose` |
+| Highlight | lights one item and fades the rest | `BOM` |
+| Parts table | below the model: item, quantity, material, purpose | `BOM` |
+
+Plus zoom (buttons, scroll wheel, + and -). Cards without data are not drawn. Keep the scrub bar, and check
+at 0, 50 and 100 % that nothing passes through anything else.
+
+- Cover **every** part with some `BOM` item on the page; `motion/build.mjs` prints the ones left out. Use
+  `film: false` for items that belong in the table but not in the film's short list.
+- `material` and `purpose` are usually engineering assumptions. List them as estimates in `SPEC.md`. Leave a
+  field out rather than guess a specific alloy, grade or supplier. `FIGURE.note` replaces the footnote under
+  the table.
+- Not built in: signal, light or power-flow overlays. Draw those per product, only when asked, and label
+  them as conceptual.
 
 ## Parts list in the film
 
@@ -75,12 +93,14 @@ letter markers with a legend (1:1, 4:5, 9:16). Declare them in `object/film.mjs`
 
 ```js
 export const BOM = [
-  { key: "A", label: "Steel shackle", qty: 1, match: ["shackle."] },
-  { key: "B", label: "Key pins", qty: 5, match: ["keypin."] },
+  { key: "A", label: "Steel shackle", qty: 1, match: ["shackle."], material: "Hardened steel", purpose: "Closes the loop." },
+  { key: "B", label: "Key pins", qty: 5, match: ["keypin."], material: "Brass", purpose: "Read the key cuts." },
+  { key: "C", label: "Cam", qty: 1, match: ["cam"], film: false },
 ];
 ```
 
-- 6 to 9 items, named as a person would name them. Group small hardware; do not list every solid.
+- 6 to 9 items in the film, named as a person would name them. Group small hardware; do not list every solid.
+  The page can carry more: mark the extras `film: false`.
 - `match`: part-name prefixes. Name parts with this in mind from the start (`keypin.0.tip`, `spring.0.1`).
 - `qty`: the real number of that item, never the number of solids that draw it. Leave it out if unsure.
 - `motion/build.mjs` stops if an item matches nothing, and prints the parts no item covers.

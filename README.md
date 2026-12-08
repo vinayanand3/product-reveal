@@ -13,6 +13,7 @@ See `THIRD_PARTY_NOTICES.md` for what changed.
 - A take-apart button in place of taking apart on hover
 - Click-to-press parts, set per product
 - A parts list in the film: named items and quantities while the product is held apart
+- A side panel on the page: assembly, mechanisms, component details, highlighting, a parts table and zoom
 - Film captions that stay readable over close-ups
 - 16:9 by default, a warning for cloud-synced project folders, and lessons from a real build
 
@@ -53,6 +54,14 @@ git clone https://github.com/vinayanand3/product-reveal.git ~/.claude/skills/pro
 
 Agents without skill support: "Read `SKILL.md` in this folder and follow it."
 
+## The interactive page
+
+Drag to turn, scroll to zoom, and click a part to read what it is. The side panel has Assembled, Exploded,
+Leader labels and Reset view, a button for each moving feature, and highlight chips; a parts table sits below.
+
+Materials and purposes in the table are usually assumptions: check them in the spec. Signal or power-flow
+overlays are not built in. Projects made before this update don't get the panel automatically.
+
 ## Parts list in the film
 
 On by default. While the product is held apart, the film names 6 to 9 main items.
@@ -62,7 +71,7 @@ On by default. While the product is held apart, the film names 6 to 9 main items
 - For a clean film with no labels, say "no parts list".
 - To edit it later, change `BOM` in the project's `object/film.mjs`, then rebuild and render again.
 
-This is in the film only, not the interactive pages. Projects made before this update don't get it automatically.
+The same list drives the page's labels, highlighting and table. Projects made before this update don't get it automatically.
 
 ## Remember
 
