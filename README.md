@@ -12,6 +12,7 @@ See `THIRD_PARTY_NOTICES.md` for what changed.
 - A scrub bar under the product to set how far it is exploded, from 0 to 100 %
 - A take-apart button in place of taking apart on hover
 - Click-to-press parts, set per product
+- A parts list in the film: named items and quantities while the product is held apart
 - Film captions that stay readable over close-ups
 - 16:9 by default, a warning for cloud-synced project folders, and lessons from a real build
 

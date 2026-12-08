@@ -10,7 +10,7 @@ const EASE = {
 };
 export const BASE_DURATION = 10;
 const BASE_KEYS = [
-  { t: 0, yaw: 150, pitch: 26, roll: -28, zoom: 1.62, focus: "body", panX: 0, panY: -10, apart: 0, pressure: 0, portafilter: 0, steam: 0, grind: 0, glow: [0.8, 1.06, 0.62] },
+  { t: 0, yaw: 150, pitch: 26, roll: -28, zoom: 1.62, focus: "body", panX: 0, panY: -10, apart: 0, bom: 0, pressure: 0, portafilter: 0, steam: 0, grind: 0, glow: [0.8, 1.06, 0.62] },
   { t: 0.6, yaw: 112, pitch: 22, roll: -18, zoom: 1.7, ease: "si" },
   { t: 1.2, yaw: 0, pitch: 14, roll: -5, zoom: 1.94, ease: "lin", panY: -4 },
   { t: 1.62, yaw: -34, pitch: 14, roll: 0, zoom: 2.1, ease: "so", panY: 0, glow: [0.6, 0.6, 0.62] },
@@ -22,13 +22,15 @@ const BASE_KEYS = [
   { t: 4.24, yaw: -80, pitch: 12, roll: -3, zoom: 5.0, focus: "knob.steam", panX: 0, panY: 0, steam: 0, ease: "whip" },
   { t: 4.92, yaw: -72, pitch: 14, roll: -5, zoom: 5.5, focus: "knob.steam", panX: 0, panY: 0, steam: 135, ease: "lin" },
   { t: 5.16, yaw: -28, pitch: 12, roll: 2, zoom: 3.2, focus: "group", panX: 0, panY: 30, portafilter: 0, ease: "whip" },
-  { t: 5.95, yaw: -34, pitch: 13, roll: 2, zoom: 3.35, focus: "group", panX: 0, panY: 30, portafilter: 1, ease: "io" },
-  { t: 6.4, yaw: -36, pitch: 14, roll: 1, zoom: 3.4, focus: "group", panX: 0, panY: 30, portafilter: 0, ease: "io" },
-  { t: 6.85, yaw: -50, pitch: 22, roll: 0, zoom: 2.03, focus: "body", panX: 0, panY: 0, pressure: 0, steam: 0, ease: "io", glow: [0.52, 0.5, 0.72] },
-  { t: 6.93, apart: 0, ease: "lin" },
-  { t: 7.33, yaw: -58, pitch: 24, roll: -2, zoom: 1.4, apart: 1, panY: -40, ease: "o" },
-  { t: 8.25, yaw: -74, pitch: 22, roll: -3, zoom: 1.35, apart: 1, panY: -40, ease: "lin" },
-  { t: 8.9, yaw: -22, pitch: 10, roll: 0, zoom: 2.03, apart: 0, panY: 0, grind: 0, ease: "io", glow: [0.52, 0.45, 0.75] },
+  { t: 5.7, yaw: -34, pitch: 13, roll: 2, zoom: 3.35, focus: "group", panX: 0, panY: 30, portafilter: 1, ease: "io" },
+  { t: 6.05, yaw: -36, pitch: 14, roll: 1, zoom: 3.4, focus: "group", panX: 0, panY: 30, portafilter: 0, ease: "io" },
+  { t: 6.4, yaw: -50, pitch: 22, roll: 0, zoom: 2.03, focus: "body", panX: 0, panY: 0, pressure: 0, steam: 0, ease: "io", glow: [0.52, 0.5, 0.72] },
+  { t: 6.45, apart: 0, ease: "lin" },
+  { t: 6.85, yaw: -58, pitch: 24, roll: -2, zoom: 1.4, apart: 1, panY: -40, bom: 0, ease: "o" },
+  { t: 7.1, bom: 1, ease: "io" },
+  { t: 8.7, bom: 1, ease: "lin" },
+  { t: 8.9, yaw: -66, pitch: 23, roll: -3, zoom: 1.35, apart: 1, panY: -40, bom: 0, ease: "lin" },
+  { t: 9.45, yaw: -22, pitch: 10, roll: 0, zoom: 2.03, apart: 0, panY: 0, grind: 0, ease: "io", glow: [0.52, 0.45, 0.75] },
   { t: 10, yaw: -26, pitch: 8, roll: 0, zoom: 2.15, panY: 0, ease: "o" },
 ];
 const BASE_LABELS = [
@@ -37,8 +39,8 @@ const BASE_LABELS = [
   { t: 2.9, hint: "Pressure gauge", readout: "9 bar extraction" },
   { t: 4.15, hint: "Steam knob", readout: "knurled steel dial" },
   { t: 5.08, hint: "Portafilter · group head", readout: "58 mm · twist to unlock" },
-  { t: 6.8, hint: "Taken apart", readout: "{parts} parts · {assemblies} assemblies" },
-  { t: 8.7, hint: "Espresso machine", readout: "380 × 415 × 470 mm" },
+  { t: 6.4, hint: "Taken apart", readout: "{parts} parts · {assemblies} assemblies" },
+  { t: 9.2, hint: "Espresso machine", readout: "380 × 415 × 470 mm" },
 ];
 const REQUESTED = typeof DATA !== "undefined" && DATA.duration ? DATA.duration : BASE_DURATION;
 function retimer(keys, duration) {
@@ -64,8 +66,8 @@ const RETIME = retimer(BASE_KEYS, REQUESTED);
 export const DURATION = RETIME(BASE_DURATION);
 export const KEYS = BASE_KEYS.map((k) => ({ ...k, t: RETIME(k.t) }));
 export const LABELS = BASE_LABELS.map((l) => ({ ...l, t: RETIME(l.t) }));
-const CHANNELS = ["yaw", "pitch", "roll", "zoom", "panX", "panY", "apart", ...Object.keys(FEATURE_DEFAULTS)];
-const DEFAULTS = { yaw: 0, pitch: 0, roll: 0, zoom: 1, panX: 0, panY: 0, apart: 0, ...FEATURE_DEFAULTS };
+const CHANNELS = ["yaw", "pitch", "roll", "zoom", "panX", "panY", "apart", "bom", ...Object.keys(FEATURE_DEFAULTS)];
+const DEFAULTS = { yaw: 0, pitch: 0, roll: 0, zoom: 1, panX: 0, panY: 0, apart: 0, bom: 0, ...FEATURE_DEFAULTS };
 function track(name) {
   const list = KEYS.filter((k) => k[name] !== void 0).map((k) => ({ t: k.t, v: k[name], ease: k.ease ?? "io" }));
   if (!list.length || list[0].t > 0) list.unshift({ t: 0, v: list.length ? list[0].v : DEFAULTS[name], ease: "lin" });
@@ -99,6 +101,13 @@ export function at(t) {
     out[c] = c === "zoom" ? Math.exp(mix(Math.log(a), Math.log(b), e)) : mix(a, b, e);
   }
   out.zoom = fitZoom(out.zoom);
+  // square and 4:5 frames put the parts legend at the bottom: make room by shrinking and lifting the explode
+  if (typeof BOM !== "undefined" && BOM.length) {
+    const shape = FRAME[0] / FRAME[1];
+    const room = shape >= 1.2 || shape < 0.7 ? 0 : shape > 0.9 ? 0.24 : 0.13;
+    out.zoom *= 1 - room * out.apart;
+    out.panY += room * FRAME[1] * 0.45 * out.apart;
+  }
   const f = sample(FOCUS, t);
   out.focus = { a: f.a, b: f.b, e: f.e };
   const g = sample(GLOW, t);

@@ -34,3 +34,10 @@ A 75 % mechanical keyboard: 317 parts, 35 assemblies, 10 s film at 16:9, 2,874 s
 
 - PowerPoint and PDF exports of web slide decks may keep only a still of a video. Embed the MP4 in PowerPoint
   (Insert > Video) when the deck is sent as a file.
+
+## Parts list in the film
+
+- A leader that ends on a hidden item points at whatever is in front of it, which is a false label. The overlay now
+  only pins to spots where the item is on top, and reports items it cannot see. A pump behind a side panel did this.
+- A one-second exploded hold is too short to read eight names. Give it about two seconds.
+- In a square frame the legend sat on the product; the timeline shrinks and lifts the explode to make room.

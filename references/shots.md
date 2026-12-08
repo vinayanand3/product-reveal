@@ -17,12 +17,12 @@ The template's espresso machine plays these beats:
 | 4.00–4.24 | **Whip 3** | To a control on another face (the steam knob on the side). |
 | 4.24–4.92 | **Hold** | The control turns. |
 | 4.92–5.16 | **Whip 4** | To the feature. |
-| 5.16–6.40 | **Feature** | Something real happens and comes back: the portafilter twists to unlock, drops out of the group head, and locks in again. |
-| 6.40–6.85 | **Pull out** | Back to the whole object, three-quarter from above. |
-| 6.93–7.33 | **Explode** | It comes apart fast (ease-out). |
-| 7.33–8.25 | **Hold** | Apart, drifting: a slow yaw of 10–15° and a slight zoom out. |
-| 8.25–8.90 | **Implode** | Back together while turning to face the viewer. A feature can settle into its hero pose. |
-| 8.90–10.00 | **Hero** | Front, a slight three-quarter, about 75% of the width. A slow push that eases out to stillness. |
+| 5.16–6.05 | **Feature** | Something real happens and comes back: the portafilter twists to unlock, drops out of the group head, and locks in again. |
+| 6.05–6.40 | **Pull out** | Back to the whole object, three-quarter from above. |
+| 6.45–6.85 | **Explode** | It comes apart fast (ease-out). |
+| 6.85–8.90 | **Hold + parts list** | Apart, drifting slowly (a yaw of 8–10°). The parts list fades in by 7.10 and out from 8.70. |
+| 8.90–9.45 | **Implode** | Back together while turning to face the viewer. A feature can settle into its hero pose. |
+| 9.45–10.00 | **Hero** | Front, a slight three-quarter, about 75% of the width. A slow push that eases out to stillness. |
 
 Adapt the details and the feature to the object; keep the rhythm.
 
@@ -68,6 +68,7 @@ The film is a pure function of time. `at(t)` returns the state and `frame(t)` dr
 | `focus` | An anchor name (or a local point) the frame centres on. It is interpolated in object space and projected with the current rotation, so a close-up stays on its subject while the object turns. |
 | `panX`, `panY` | Screen offset at zoom 1 (divided by zoom). Positive `panY` moves the view down, so the object rises. |
 | `apart` | 0…1 through `explodeValues()`. |
+| `bom` | 0…1, opacity of the parts-list callouts (`motion/bom.js`). Their layout is fixed at the middle of the stretch where this is 1, so keep the camera drift small there. |
 | feature channels | Declared in `object/film.mjs` (`FEATURE_DEFAULTS`) and mapped to groups by `featureValues()`. |
 | `glow` | `[x, y, r]` of the soft light on the paper, as fractions of the frame. |
 

@@ -10,5 +10,5 @@ This skill is an adaptation of **anatomy-reveal** by Ann Nguyen (https://github.
 MIT licensed. The original licence is in `LICENSE`.
 
 Changes in this adaptation: an exploded-amount scrub bar; click-to-press on the interactive page and a take-apart button in place of hover;
-readable film captions; 16:9 as the default ratio; a `slate` material in `template/kit/turn.mjs`;
+readable film captions; a parts list in the film (`template/motion/bom.js`) with a longer exploded hold; 16:9 as the default ratio; a `slate` material in `template/kit/turn.mjs`;
 a cloud-sync warning in `scripts/new-project.mjs`; rewritten SKILL.md and README with added lessons.

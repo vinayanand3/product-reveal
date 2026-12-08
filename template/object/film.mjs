@@ -26,6 +26,19 @@ export const FIGURE = {
     "{parts} convex parts, re-projected and re-shaded every frame and painted in an order solved from separating planes. The shell is a hollow box, so it comes apart in layers: the hopper and the tools lift off the top, the control head slides forward with its knobs and gauge, the side panels and the back open, and the boilers, the pump and the grinder motor rise out of the chassis.",
 };
 
+// The parts list shown while the film holds the object apart (motion/bom.js). Six to eight items read
+// best. match: part-name prefixes. qty: the real number of that item, only where you are sure of it.
+export const BOM = [
+  { key: "A", label: "Bean hopper", qty: 1, match: ["hopper."] },
+  { key: "B", label: "Control head", qty: 1, match: ["head", "gauge.", "knob.grind", "knob.beverage", "button.", "badge"] },
+  { key: "C", label: "Shell panels", match: ["shell.", "cheek."] },
+  { key: "D", label: "Boilers", qty: 2, match: ["boiler."] },
+  { key: "E", label: "Drip tray and grille", match: ["tray", "grille"] },
+  { key: "F", label: "Grinder motor", qty: 1, match: ["grinder."] },
+  { key: "G", label: "Water tank", qty: 1, match: ["tank"] },
+  { key: "H", label: "Portafilter", qty: 1, match: ["pf."] },
+];
+
 export const FEATURE_DEFAULTS = { pressure: 0, portafilter: 0, steam: 0, grind: 0 };
 
 export const FEATURE_KEYS = [

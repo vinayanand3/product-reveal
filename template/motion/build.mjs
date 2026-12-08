@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 import * as k from "../kit/iso-kit.mjs";
 import { turnScript } from "../scripts/inline-kit.mjs";
 import { scene, PAGE_HELPERS } from "../object/scene.mjs";
-import { FILM } from "../object/film.mjs";
+import * as OBJECT from "../object/film.mjs";
+const { FILM, BOM = [] } = OBJECT;
 const HERE = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
 const flag = (name) => {
@@ -23,6 +24,21 @@ const source = (file) => readFileSync(file, "utf8").replace(/^export /gm, "");
 const film = source(join(HERE, "..", "object", "film.mjs"));
 const timeline = source(join(HERE, "timeline.mjs"));
 const css = readFileSync(join(HERE, "look.css"), "utf8");
+const bom = readFileSync(join(HERE, "bom.js"), "utf8");
+// say what the parts list covers, so a mistyped prefix or a forgotten assembly is noticed
+{
+  const names = S.T.parts.map((p) => p.name);
+  const covered = new Set();
+  for (const item of BOM) {
+    const hits = names.filter((n) => [].concat(item.match).some((m) => n.startsWith(m)));
+    if (!hits.length) throw new Error(`BOM item ${item.key} "${item.label}" matches no part`);
+    for (const n of hits) covered.add(n);
+  }
+  if (BOM.length) {
+    const left = names.filter((n) => !covered.has(n));
+    console.log(`parts list: ${BOM.length} items cover ${covered.size} of ${names.length} parts${left.length ? ` · not listed: ${left.slice(0, 12).join(", ")}${left.length > 12 ? "…" : ""}` : ""}`);
+  }
+}
 const plate = `<div class="mo-plate"><i class="mo-tick" data-c="tl"></i><i class="mo-tick" data-c="tr"></i><i class="mo-tick" data-c="bl"></i><i class="mo-tick" data-c="br"></i><span class="mo-corner" data-c="fig">${FILM.fig}</span><span class="mo-corner" data-c="title">Anatomy · ${FILM.title}</span><span class="mo-corner" data-c="hint"></span><span class="mo-corner" data-c="readout"></span></div>`;
 const stage = `<div class="iso-stage iso-turn">${k.figureSvg({ width: W, height: H, label: FILM.label, body: "" })}${S.out.layerSvg("live", { width: W, height: H })}</div>`;
 const body = `<style>${S.out.css}
@@ -34,18 +50,31 @@ const LIVE = `const DATA = ${JSON.stringify(DATA)};
 ${PAGE_HELPERS}
 ${film}
 ${timeline}
+${bom}
 const root = document.querySelector(".mo");
 const stage = root.querySelector(".iso-stage");
 const svgs = [...stage.querySelectorAll("svg")];
 const bg = root.querySelector(".mo-bg");
 const corner = (c) => root.querySelector('.mo-corner[data-c="' + c + '"]');
 const ctl = TURN.mount(stage, DATA.turn, {});
+const drawBom = typeof BOM !== "undefined" && BOM.length ? bomOverlay(root, stage, BOM, DATA.W, DATA.H) : null;
 const { R: BR, D: BD, k: BK, origin: BO } = DATA.basis;
 const apply = (M, p) => [M[0] * p[0] + M[1] * p[1] + M[2] * p[2], M[3] * p[0] + M[4] * p[1] + M[5] * p[2], M[6] * p[0] + M[7] * p[1] + M[8] * p[2]];
 const screenOf = (w) => [BO[0] + (w[0] * BR[0] + w[1] * BR[1] + w[2] * BR[2]) * BK, BO[1] + (w[0] * BD[0] + w[1] * BD[1] + w[2] * BD[2]) * BK];
 const anchor = (a) => (typeof a === "string" ? DATA.anchors[a] : a);
 const about = (M, p) => { const O = DATA.origin; const r = apply(M, [p[0] - O[0], p[1] - O[1], p[2] - O[2]]); return [r[0] + O[0], r[1] + O[1], r[2] + O[2]]; };
+// the parts list is laid out at the middle of its hold, so it is the same for every frame rendered
+let bomHold;
 function frame(t) {
+  if (drawBom && !drawBom.ready() && drawBom.canLayout()) {
+    if (bomHold === undefined) {
+      const held = [];
+      for (let s = 0; s <= DURATION; s += 0.05) if (at(s).bom > 0.999) held.push(s);
+      bomHold = held.length ? held[Math.floor(held.length / 2)] : null;
+      if (bomHold === null) console.error("parts list: the timeline never brings the bom channel to 1");
+    }
+    if (bomHold !== null) applyState(at(bomHold));
+  }
   return applyState(at(t));
 }
 function pose(o) {
@@ -99,6 +128,7 @@ function applyState(s) {
   const fill = (text) => text.replace(/\\{(\\w+)\\}/g, (_, key) => DATA.counts[key]);
   if (corner("hint").textContent !== fill(s.label.hint)) corner("hint").textContent = fill(s.label.hint);
   if (corner("readout").textContent !== fill(s.label.readout)) corner("readout").textContent = fill(s.label.readout);
+  if (drawBom && (drawBom.ready() || drawBom.canLayout())) drawBom(s.bom ?? 0);
   return stats;
 }
 window.frame = frame;
